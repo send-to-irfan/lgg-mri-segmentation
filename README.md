@@ -19,8 +19,19 @@ Public notebooks usually split by slice (leaky) and report inflated Dice. This u
 
 ## Results (held-out test split)
 <!-- RESULTS -->
-_not run yet_
+| run | model | test metrics |
+|---|---|---|
+| baseline | Unet-resnet34 | dice=0.8621, iou=0.8320 |
+| **ours** | Unet-efficientnet-b4 | dice=0.8978, iou=0.8677 |
+
+![curves.png](results/09_lgg_mri_segmentation/curves.png)
+![predictions.png](results/09_lgg_mri_segmentation/predictions.png)
 <!-- /RESULTS -->
+
+<!-- NOTES -->
+### Notes on these results
+Test set: 533 slices. **Not like-for-like:** the baseline is a U-Net with a ResNet34 encoder trained for 10 epochs, ours is a U-Net with an EfficientNet-B4 encoder trained for up to 40 epochs with early stopping (the baseline recipe is 10 epochs), so the Dice gain (0.862 to 0.898) mixes architecture and training length. The split is by patient.
+<!-- /NOTES -->
 
 ## Reproduce
 1. Click the Colab badge, choose a GPU runtime, run all cells (about 20-60 min depending on the project).
