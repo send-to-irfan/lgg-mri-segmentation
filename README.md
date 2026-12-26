@@ -17,6 +17,37 @@ Public notebooks usually split by slice (leaky) and report inflated Dice. This u
 - Honest baseline: `--baseline` trains a plain ResNet50 on the **identical split**.
 - Explainability: Grad-CAM overlays (classification) / prediction overlays (segmentation).
 
+<!-- METHOD -->
+## Methodology and experimental setup
+- **Data splitting.** All images are pooled, then a fixed **15% test set** is held out with seed 42 and never used to choose a model. Segmentation uses a **patient-level** split (`GroupShuffleSplit` by patient id), so no patient appears on both sides. Training uses one split of the remaining 85%: about 70% of all images for training and 15% for validation (used for early stopping and model selection). In the published run this gave 533 test images.
+
+- **Methodology.** U-Net (`segmentation-models-pytorch`) with a `efficientnet-b4` encoder, ImageNet-pretrained. Fine-tuned end to end with AdamW, linear warm-up then cosine decay, mixed precision, gradient clipping, EMA weights and flip test-time augmentation. Augmentation: hflip, brightness_contrast, rotation up to 20 degrees.
+
+- **Experimental setup** (seed 42, one run per configuration):
+
+| setting | ours | baseline |
+|---|---|---|
+| backbone | efficientnet-b4 U-Net | resnet34 U-Net |
+| image size | 256 | 256 |
+| max epochs (early-stop patience) | 40 (10) | 10 (10) |
+| batch size | 16 | 16 |
+| learning rate / weight decay | 0.0003 / 0.01 | 0.0003 / 0.01 |
+| optimizer | AdamW | AdamW |
+| loss | Dice + binary cross-entropy | Dice + BCE |
+| folds | 1 | 1 |
+| mixup / EMA / TTA | 0 / 0.999 / on | 0 / 0 / off |
+
+- **Evaluation metrics.** Dice and IoU on the test set (mean over test images), plus Dice on tumour-containing slices only, which is the harder number because empty slices are easy to get right.
+
+- **Baseline comparison.** Same split, plain ResNet recipe: dice 0.8621; this recipe: 0.8978, which is **higher** (533 test images). The two recipes also differ in epochs, folds and augmentation, so this is a comparison of recipes, not of backbones alone.
+
+- **Explainability.** Prediction overlays on test images (`results/09_lgg_mri_segmentation/predictions.png`) compare the predicted mask with the ground truth.
+
+- **Limitations.** One seed and one held-out split, so small differences are within noise. No external test set. See the notes under the results table for caveats specific to this run.
+
+- **Future work.** UNet++ vs Unet vs Linknet; Boundary-aware loss; Focal-Tversky loss.
+<!-- /METHOD -->
+
 ## Results (held-out test split)
 <!-- RESULTS -->
 | run | model | test metrics |
