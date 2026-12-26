@@ -1,6 +1,6 @@
 # Brain MRI Lesion Segmentation (LGG, U-Net)
 
-[![Open in Colab]( https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/send-to-irfan/maia-lgg-mri-segmentation/blob/main/notebooks/train_colab.ipynb)
+[![Open in Colab]( https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/send-to-irfan/lgg-mri-segmentation/blob/main/notebooks/train_colab.ipynb)
 
 **Modality:** MRI (segmentation)
 **Dataset:** [mateuszbuda/lgg-mri-segmentation](https://www.kaggle.com/datasets/mateuszbuda/lgg-mri-segmentation)
